@@ -55,10 +55,7 @@ export default function Game2048({ initialSize = 4, onExit }: Props) {
   const [isAnimating, setIsAnimating] = useState<boolean>(false);
   const prefersReducedMotion = useReducedMotion();
 
-  const gridTemplate = useMemo(
-    () => ({ gridTemplateColumns: `repeat(${state.board.length}, minmax(0, 1fr))` }),
-    [state.board.length]
-  );
+  // gridTemplate reserved for future dynamic sizing; removed to satisfy linter
 
   const doMove = useCallback((dir: MoveDirection) => setState(prev => step(prev, dir)), []);
 
@@ -110,7 +107,11 @@ export default function Game2048({ initialSize = 4, onExit }: Props) {
   useEffect(() => {
     if (state.lastSpawn) {
       try {
-        if (!spawnOsc.current) spawnOsc.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+        if (!spawnOsc.current) {
+          const W = window as unknown as { AudioContext: typeof AudioContext; webkitAudioContext?: typeof AudioContext };
+          const Ctor = (W.AudioContext || W.webkitAudioContext!) as typeof AudioContext;
+          spawnOsc.current = new Ctor();
+        }
         const ctx = spawnOsc.current;
         const o = ctx.createOscillator();
         const g = ctx.createGain();
@@ -125,7 +126,11 @@ export default function Game2048({ initialSize = 4, onExit }: Props) {
     if (state.lastMerged && state.lastMerged.length > 0) {
       setMergePulseKey(k => k + 1);
       try {
-        if (!mergeOsc.current) mergeOsc.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+        if (!mergeOsc.current) {
+          const W = window as unknown as { AudioContext: typeof AudioContext; webkitAudioContext?: typeof AudioContext };
+          const Ctor = (W.AudioContext || W.webkitAudioContext!) as typeof AudioContext;
+          mergeOsc.current = new Ctor();
+        }
         const ctx = mergeOsc.current;
         const o = ctx.createOscillator();
         const g = ctx.createGain();

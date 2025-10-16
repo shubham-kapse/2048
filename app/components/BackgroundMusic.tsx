@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 
+type WindowWithWebkit = Window & { webkitAudioContext?: typeof AudioContext; AudioContext: typeof AudioContext };
+
 export default function BackgroundMusic() {
   const [enabled, setEnabled] = useState<boolean>(false);
   const ctxRef = useRef<AudioContext | null>(null);
@@ -24,7 +26,11 @@ export default function BackgroundMusic() {
   }, []);
 
   const start = async () => {
-    if (!ctxRef.current) ctxRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+    if (!ctxRef.current) {
+      const W = window as WindowWithWebkit;
+      const Ctor = (W.AudioContext || W.webkitAudioContext) as typeof AudioContext;
+      ctxRef.current = new Ctor();
+    }
     const ctx = ctxRef.current;
     await ctx.resume();
     if (!masterRef.current) {

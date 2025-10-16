@@ -96,7 +96,6 @@ function transpose(board: Board): Board {
 }
 
 export function move(board: Board, dir: MoveDirection): MoveResult {
-  const size = board.length;
   let working: Board = board.map(row => row.slice());
   let totalGained = 0;
   let anyMoved = false;
